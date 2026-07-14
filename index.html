@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dr Electric">
+<meta name="theme-color" content="#1B3F6E">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Dr Electric NZ</title>
+<style>
+  :root {
+    --navy: #1B3F6E;
+    --yellow: #F5C300;
+    --green: #27ae60;
+    --amber: #e67e22;
+    --red: #e74c3c;
+    --grey: #95a5a6;
+    --light: #f4f6f9;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --pad-l: max(16px, env(safe-area-inset-left, 0px));
+    --pad-r: max(16px, env(safe-area-inset-right, 0px));
+    color-scheme: light;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, 'SF Pro Display', Roboto, Arial, sans-serif;
+    background: var(--navy);
+  }
+
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--navy);
+    outline-offset: 2px;
+  }
+  .topbar button:focus-visible { outline-color: var(--yellow); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  /* ── APP SHELL ── */
+  #app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    background: var(--light);
+    overflow: hidden;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; flex-direction: column; height: 100%; }
+  .screen.active { display: flex; }
+
+  /* ── STATUS BAR SPACER ── */
+  .status-spacer {
+    background: var(--navy);
+    height: var(--safe-top);
+    flex-shrink: 0;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--navy);
+    padding: 12px var(--pad-r) 14px var(--pad-l);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .topbar-back {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 10px 14px;
+    min-height: 44px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .topbar-title {
+    flex: 1;
+    font-size: 17px;
+    font-weight: 700;
+    color: white;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topbar-wordmark { line-height: 1; }
+  .topbar-dr { font-size: 20px; font-weight: 900; color: var(--yellow); }
+  .topbar-electric { font-size: 10px; font-weight: 800; color: white; letter-spacing: 0.5px; }
+  .topbar-nz { color: var(--yellow); }
+
+  /* ── SCROLL BODY ── */
+  .scroll-body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px var(--pad-r) calc(16px + var(--safe-bottom)) var(--pad-l);
+  }
+
+  /* ── HOME SCREEN ── */
+  .home-hero {
+    background: var(--navy);
+    margin: -16px calc(0px - var(--pad-r)) 0 calc(0px - var(--pad-l));
+    padding: 28px 20px 24px;
+    text-align: center;
+  }
+
+  .home-hero svg { margin-bottom: 12px; }
+
+  .home-hero-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: white;
+    line-height: 1.2;
+  }
+
+  .home-hero-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.65);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .home-actions {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .home-btn {
+    background: white;
+    border: none;
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
+  }
+
+  .home-btn-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .home-btn-text { flex: 1; }
+  .home-btn-title { font-size: 16px; font-weight: 700; color: #1a1a1a; }
+  .home-btn-desc { font-size: 13px; color: #6b6b6b; font-weight: 500; margin-top: 2px; }
+  .home-btn-arrow { font-size: 20px; color: #ccc; }
+
+  /* ── JOB DETAILS SCREEN ── */
+  .form-card {
+    background: white;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+  }
+
+  .form-card h3 {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--yellow);
+  }
+
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #6b6b6b;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+
+  .field input, .field select {
+    width: 100%;
+    padding: 13px 14px;
+    border: 2px solid #eaedf2;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 16px;
+    color: #222;
+    background: #fafbfc;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .field select {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231B3F6E' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+  }
+
+  .field input[type="date"] {
+    min-height: 50px;
+    display: block;
+  }
+  input::-webkit-date-and-time-value { text-align: left; }
+
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--navy);
+    background: white;
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--yellow);
+    color: var(--navy);
+    border: none;
+    border-radius: 16px;
+    padding: 18px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(245,195,0,0.35);
+    margin-top: 8px;
+  }
+
+  /* ── SECTION LIST ── */
+  .section-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .section-card {
+    background: white;
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+    cursor: pointer;
+    border: none;
+    width: 100%;
+    font-family: inherit;
+    text-align: left;
+  }
+
+  .section-card-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: #eef2f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .section-card-info { flex: 1; }
+  .section-card-title { font-size: 15px; font-weight: 700; color: #1a1a1a; }
+  .section-card-count { font-size: 12px; color: #767676; font-weight: 500; margin-top: 2px; }
+
+  .section-card-status {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #e0e0e0;
+  }
+
+  .status-dot.done { background: var(--green); }
+  .status-dot.amber { background: var(--amber); }
+  .status-dot.red { background: var(--red); }
+
+  .section-card-arrow { font-size: 18px; color: #ccc; margin-left: 4px; }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    background: white;
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: #6b6b6b;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+
+  .progress-track {
+    background: #eee;
+    border-radius: 10px;
+    height: 8px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    background: var(--green);
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+  }
+
+  /* Generate btn */
+  .btn-generate {
+    width: 100%;
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 18px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 6px;
+    box-shadow: 0 4px 14px rgba(27,63,110,0.25);
+  }
+
+  /* ── CHECKLIST SCREEN ── */
+  .checklist-header {
+    background: white;
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .checklist-header-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: #eef2f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .checklist-header-title { font-size: 17px; font-weight: 800; color: var(--navy); }
+  .checklist-header-sub { font-size: 12px; color: #767676; margin-top: 2px; }
+
+  /* Item card */
+  .item-card {
+    background: white;
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+  }
+
+  .item-card-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #222;
+    line-height: 1.4;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .rag-row {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(44px,0.8fr);
+    gap: 8px;
+  }
+
+  .rag-tap {
+    border: 2.5px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 14px 2px;
+    background: #f8f8f8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    color: #666;
+    min-width: 0;
+  }
+
+  .rag-tap .rag-icon { font-size: 20px; }
+  .rag-tap .rag-label { font-size: clamp(9px, 2.9vw, 11px); font-weight: 700; }
+
+  .rag-tap.green-active  { background: #eafaf1; border-color: var(--green); color: var(--green); }
+  .rag-tap.amber-active  { background: #fef5ec; border-color: var(--amber); color: var(--amber); }
+  .rag-tap.red-active    { background: #fdedec; border-color: var(--red);   color: var(--red);   }
+  .rag-tap.na-active     { background: #f0f0f0; border-color: #999; color: #666; }
+
+  /* Section notes */
+  .notes-card {
+    background: white;
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+  }
+
+  .notes-card label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #767676;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .notes-card textarea {
+    width: 100%;
+    border: 2px solid #eaedf2;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 16px;
+    color: #333;
+    resize: none;
+    min-height: 80px;
+    background: #fafbfc;
+  }
+
+  .notes-card textarea:focus {
+    outline: none;
+    border-color: var(--navy);
+  }
+
+  .btn-done-section {
+    width: 100%;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 18px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(39,174,96,0.3);
+    margin-top: 4px;
+  }
+
+  /* ── REPORT SCREEN ── */
+  .report-hero {
+    background: var(--navy);
+    margin: -16px calc(0px - var(--pad-r)) 0 calc(0px - var(--pad-l));
+    padding: 20px 20px 24px;
+  }
+
+  .report-status-badge {
+    display: inline-block;
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .report-customer { font-size: 22px; font-weight: 800; color: white; overflow-wrap: anywhere; }
+  .report-address  { font-size: 13px; color: rgba(255,255,255,0.78); margin-top: 4px; overflow-wrap: anywhere; }
+
+  .report-counts {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .count-pill {
+    border-radius: 12px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+
+  .count-pill.g { background: rgba(39,174,96,0.2); }
+  .count-pill.a { background: rgba(230,126,34,0.2); }
+  .count-pill.r { background: rgba(231,76,60,0.2); }
+
+  .count-num { font-size: 28px; font-weight: 900; line-height: 1; }
+  .count-num.g { color: #2ecc71; }
+  .count-num.a { color: #f39c12; }
+  .count-num.r { color: #ff6b6b; }
+  .count-lbl  { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.78); margin-top: 3px; }
+
+  /* Report items */
+  .report-section-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 16px 0 8px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--yellow);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .report-item {
+    background: white;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .rag-chip {
+    width: 36px;
+    height: 28px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 900;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .rag-chip.G { background: var(--green); }
+  .rag-chip.A { background: var(--amber); }
+  .rag-chip.R { background: var(--red); }
+  .rag-chip.NA { background: var(--grey); font-size: 9px; }
+
+  .report-item-label { font-size: 13px; font-weight: 600; color: #333; flex: 1; line-height: 1.3; overflow-wrap: anywhere; }
+
+  .action-tag {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+
+  .action-tag.A { background: #fef5ec; color: var(--amber); }
+  .action-tag.R { background: #fdedec; color: var(--red); }
+
+  /* Actions summary */
+  .actions-box {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+  }
+
+  .actions-box-header {
+    background: var(--navy);
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 800;
+    color: white;
+  }
+
+  .action-row {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f5f5f5;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .action-row:last-child { border-bottom: none; }
+  .action-priority { font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  .action-priority.R { color: var(--red); }
+  .action-priority.A { color: var(--amber); }
+  .action-text { font-size: 13px; font-weight: 500; color: #333; line-height: 1.3; overflow-wrap: anywhere; }
+
+  /* Footer */
+  .report-footer-card {
+    background: var(--navy);
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+
+  .report-footer-card-text { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.8); line-height: 1.5; }
+  .report-footer-card-text strong { color: var(--yellow); }
+
+  .sign-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .sign-box {
+    background: white;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .sign-label { font-size: 11px; font-weight: 700; color: #767676; text-transform: uppercase; letter-spacing: 0.08em; }
+  .sign-line  { border-top: 1.5px solid #ddd; margin-top: 30px; }
+
+  .btn-print {
+    width: 100%;
+    background: var(--yellow);
+    color: var(--navy);
+    border: none;
+    border-radius: 16px;
+    padding: 18px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(245,195,0,0.35);
+    margin-bottom: 10px;
+  }
+
+  .btn-new {
+    width: 100%;
+    background: white;
+    color: var(--navy);
+    border: 2px solid var(--navy);
+    border-radius: 16px;
+    padding: 16px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 20px;
+  }
+
+  /* Bottom safe area spacer */
+  .bottom-spacer { height: var(--safe-bottom); }
+
+  /* Notes on report */
+  .report-notes-block {
+    background: #f9f9f9;
+    border-left: 3px solid var(--yellow);
+    border-radius: 0 8px 8px 0;
+    padding: 8px 12px;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #666;
+    font-style: italic;
+    overflow-wrap: anywhere;
+  }
+
+  /* Very narrow phones (iPhone SE 1st gen, small Androids) */
+  @media (max-width: 359px) {
+    .section-card-status { display: none; }
+    .rag-tap .rag-label { font-size: 9px; }
+  }
+
+  /* Tablets & desktop — stop full-width stretching */
+  @media (min-width: 700px) {
+    .scroll-body > * {
+      max-width: 640px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .scroll-body > .home-hero, .scroll-body > .report-hero {
+      margin: -16px auto 0;
+      width: 100%;
+      border-radius: 0 0 18px 18px;
+    }
+  }
+
+  /* Landscape with limited height */
+  @media (max-height: 450px) and (orientation: landscape) {
+    .topbar { padding-top: 6px; padding-bottom: 6px; }
+  }
+
+  @media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .topbar, .btn-print, .btn-new, .status-spacer { display: none !important; }
+    html, body { overflow: auto; height: auto; }
+    #app { height: auto; overflow: auto; display: block; }
+    .screen { display: none; }
+    .screen.active { display: block; height: auto; }
+    .scroll-body { overflow: visible; padding: 16px; }
+    .report-hero { margin: 0; border-radius: 12px; }
+    .report-item, .actions-box, .action-row { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ HOME SCREEN ══ -->
+<div id="screen-home" class="screen active">
+  <div class="status-spacer"></div>
+  <div class="topbar">
+    <div class="topbar-logo">
+      <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <circle cx="32" cy="32" r="32" fill="#1B3F6E"/>
+        <circle cx="32" cy="32" r="29" fill="none" stroke="#F5C300" stroke-width="2.2"/>
+        <polygon points="21,10 43,10 33,30 46,30 23,56 35,32 22,32" fill="#F5C300"/>
+      </svg>
+      <div class="topbar-wordmark">
+        <div class="topbar-dr">Dr</div>
+        <div class="topbar-electric">ELECTRIC <span class="topbar-nz">NZ</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-body">
+    <div class="home-actions" style="margin-top:8px;">
+
+      <button class="home-btn" onclick="go('screen-job')">
+        <div class="home-btn-icon" style="background:#eef7ff;" aria-hidden="true">🔍</div>
+        <div class="home-btn-text">
+          <div class="home-btn-title">New Safety Inspection</div>
+          <div class="home-btn-desc">Start a full property inspection</div>
+        </div>
+        <div class="home-btn-arrow" aria-hidden="true">›</div>
+      </button>
+
+      <div style="background:white;border-radius:16px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,0.07);">
+        <div style="font-size:12px;font-weight:800;color:#aaa;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;">The 7 Promises</div>
+        <div id="promises-list"></div>
+      </div>
+
+      <div style="background:#1B3F6E;border-radius:16px;padding:16px 18px;box-shadow:0 2px 10px rgba(27,63,110,0.2);">
+        <div style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.75);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">Safety Plan pitch</div>
+        <div style="font-size:14px;font-weight:600;color:rgba(255,255,255,0.9);line-height:1.55;font-style:italic;">
+          "Before I go — we offer a Safety Plan for $199 a year. It covers your annual inspection plus priority booking. Happy to leave you the details?"
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ JOB DETAILS SCREEN ══ -->
+<div id="screen-job" class="screen">
+  <div class="status-spacer"></div>
+  <div class="topbar">
+    <button class="topbar-back" onclick="go('screen-home')">← Home</button>
+    <div class="topbar-title">Job Details</div>
+  </div>
+  <div class="scroll-body">
+    <div class="form-card">
+      <h3>Customer & Property</h3>
+      <div class="field">
+        <label for="f-customer">Customer Name</label>
+        <input type="text" id="f-customer" placeholder="e.g. Sarah Johnson" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="f-address">Property Address</label>
+        <input type="text" id="f-address" placeholder="e.g. 14 Manuka Rd, Remuera" autocomplete="street-address">
+      </div>
+      <div class="field">
+        <label for="f-type">Property Type</label>
+        <select id="f-type">
+          <option>Residential Home</option>
+          <option>Rental Property</option>
+          <option>Unit / Apartment</option>
+          <option>Investment Property</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-card">
+      <h3>Technician</h3>
+      <div class="field">
+        <label for="f-tech">Your Name</label>
+        <input type="text" id="f-tech" placeholder="e.g. Jake French" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="f-date">Date</label>
+        <input type="date" id="f-date">
+      </div>
+    </div>
+    <button class="btn-primary" onclick="startInspection()">Start Inspection →</button>
+  </div>
+</div>
+
+
+<!-- ══ SECTIONS SCREEN ══ -->
+<div id="screen-sections" class="screen">
+  <div class="status-spacer"></div>
+  <div class="topbar">
+    <button class="topbar-back" onclick="go('screen-job')">← Back</button>
+    <div class="topbar-title">Inspection</div>
+  </div>
+  <div class="scroll-body">
+    <div class="progress-bar-wrap">
+      <div class="progress-label">
+        <span>Progress</span>
+        <span id="progress-text">0 of 7 sections</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="section-list" id="section-list"></div>
+    <button class="btn-generate" onclick="generateReport()">⚡ Generate Report</button>
+  </div>
+</div>
+
+
+<!-- ══ CHECKLIST SCREEN ══ -->
+<div id="screen-checklist" class="screen">
+  <div class="status-spacer"></div>
+  <div class="topbar">
+    <button class="topbar-back" onclick="go('screen-sections')">← Sections</button>
+    <div class="topbar-title" id="checklist-topbar-title">Section</div>
+  </div>
+  <div class="scroll-body" id="checklist-body"></div>
+</div>
+
+
+<!-- ══ REPORT SCREEN ══ -->
+<div id="screen-report" class="screen">
+  <div class="status-spacer"></div>
+  <div class="topbar">
+    <button class="topbar-back" onclick="go('screen-sections')">← Back</button>
+    <div class="topbar-title">Inspection Report</div>
+  </div>
+  <div class="scroll-body" id="report-body"></div>
+</div>
+
+</div><!-- #app -->
+
+<script>
+// ══ DATA ══
+const sections = [
+  { key:'switchboard', icon:'⚡', title:'Switchboard', color:'#2980b9',
+    items:[
+      'Main switch — condition and rating',
+      'MCB types, ratings and labelling',
+      'RCD presence and type (Type A/B)',
+      'Evidence of overheating or burning',
+      'Board labelling — accuracy and completeness',
+    ]
+  },
+  { key:'circuits', icon:'🔌', title:'Circuits & Wiring', color:'#8e44ad',
+    items:[
+      'RCD protection on all circuits',
+      'Circuit loading — no overloaded circuits',
+      'Visible wiring condition throughout',
+      'Double-adapters or overloaded outlets',
+      'Non-compliant or DIY wiring observed',
+      'Power points — condition and secure fixing',
+    ]
+  },
+  { key:'smoke', icon:'🔔', title:'Smoke Alarms', color:'#c0392b',
+    items:[
+      'Alarms present in all required locations',
+      'Photoelectric type (NZ Building Code)',
+      'Alarm age — replace after 10 years',
+      'Interconnection tested and confirmed',
+    ]
+  },
+  { key:'safety', icon:'🛡️', title:'Safety & Earthing', color:'#16a085',
+    items:[
+      'Earthing visible, intact and accessible',
+      'Unlicensed DIY electrical work observed',
+      'Switchboard area clear of combustibles',
+      'Safety switches tested and functioning',
+    ]
+  },
+  { key:'outdoor', icon:'🌧️', title:'Outdoor & Wet Areas', color:'#27ae60',
+    items:[
+      'Outdoor fittings — weatherproof and compliant',
+      'Exterior power points — IP-rated, undamaged',
+      'Bathroom / laundry fittings — zone compliance',
+      'Pool / spa electrical (if applicable)',
+    ]
+  },
+  { key:'hotwater', icon:'🌡️', title:'Hot Water & Appliances', color:'#e67e22',
+    items:[
+      'Hot water cylinder — wiring and temperature',
+      'Cooktop / oven — connection and isolation',
+      'Heat pump / AC — condition of connections',
+    ]
+  },
+  { key:'lighting', icon:'💡', title:'Lighting', color:'#f39c12',
+    items:[
+      'Downlights — IC-rated in insulated ceilings',
+      'Exterior lighting — condition and IP rating',
+      'Flickering, dead circuits or faults reported',
+    ]
+  },
+];
+
+const promises = [
+  'Fixed price agreed before we lift a tool',
+  'Arrive in the agreed time window or call first',
+  'Boot covers on before entering your home',
+  'Leave the work area cleaner than we found it',
+  'Explain what we did in plain language',
+  'No extra work without your approval and a new quote',
+  'Polite, punctual, and professional — always',
+];
+
+// State
+const ratings = {};  // key: 'sectionKey_itemIndex' → 'G'|'A'|'R'|'NA'
+const notes = {};    // key: sectionKey → string
+let currentSection = null;
+let jobData = {};
+
+// ── Helpers ──
+// Escape user-entered text before injecting into HTML
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// Local date (NZ-safe) — toISOString() is UTC and gives yesterday before ~noon NZT
+function todayLocal() {
+  const n = new Date();
+  return n.getFullYear() + '-' + String(n.getMonth()+1).padStart(2,'0') + '-' + String(n.getDate()).padStart(2,'0');
+}
+
+// Persist state so a phone call / app switch / reload doesn't lose the inspection
+const STORE_KEY = 'drelectric_state';
+function save() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ ratings, notes, jobData }));
+  } catch(e) { /* private browsing / quota — carry on in memory */ }
+}
+function restore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (!s) return false;
+    Object.assign(ratings, s.ratings || {});
+    Object.assign(notes, s.notes || {});
+    jobData = s.jobData || {};
+    return Object.keys(ratings).length > 0 || Object.keys(jobData).length > 0;
+  } catch(e) { return false; }
+}
+
+// ── Init ──
+document.getElementById('f-date').value = todayLocal();
+
+// Resume a saved inspection if one exists
+if (restore()) {
+  if (jobData.customer) document.getElementById('f-customer').value = jobData.customer === 'Customer' ? '' : jobData.customer;
+  if (jobData.address && jobData.address !== 'Address not recorded') document.getElementById('f-address').value = jobData.address;
+  if (jobData.type) document.getElementById('f-type').value = jobData.type;
+  if (jobData.tech && jobData.tech !== 'Dr Electric NZ Tech') document.getElementById('f-tech').value = jobData.tech;
+  if (jobData.date) document.getElementById('f-date').value = jobData.date;
+  if (Object.keys(ratings).length > 0) {
+    renderSectionList();
+    go('screen-sections', true);
+  }
+}
+
+// Offline support
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+
+// 7 Promises list
+document.getElementById('promises-list').innerHTML = promises.map((p, i) =>
+  `<div style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:${i<promises.length-1?'1px solid #f5f5f5':'none'}">
+    <div style="width:22px;height:22px;border-radius:50%;background:#F5C300;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#1B3F6E;flex-shrink:0;" aria-hidden="true">${i+1}</div>
+    <div style="font-size:13px;font-weight:600;color:#333;line-height:1.35;">${p}</div>
+  </div>`).join('');
+
+// ── Navigation ──
+// History integration: Android back gesture / iOS swipe-back moves between
+// screens instead of exiting the app and losing the inspection.
+function go(screenId, fromPop) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const scr = document.getElementById(screenId);
+  scr.classList.add('active');
+  const sb = scr.querySelector('.scroll-body');
+  if (sb) sb.scrollTop = 0;
+  if (!fromPop) {
+    try { history.pushState({ screen: screenId }, ''); } catch(e) {}
+  }
+}
+
+window.addEventListener('popstate', function(e) {
+  go((e.state && e.state.screen) || 'screen-home', true);
+});
+try {
+  const activeScreen = document.querySelector('.screen.active');
+  history.replaceState({ screen: activeScreen ? activeScreen.id : 'screen-home' }, '');
+} catch(e) {}
+
+// ── Start inspection ──
+function startInspection() {
+  jobData = {
+    customer: document.getElementById('f-customer').value || 'Customer',
+    address:  document.getElementById('f-address').value  || 'Address not recorded',
+    type:     document.getElementById('f-type').value,
+    tech:     document.getElementById('f-tech').value     || 'Dr Electric NZ Tech',
+    date:     document.getElementById('f-date').value,
+  };
+  save();
+  renderSectionList();
+  go('screen-sections');
+}
+
+// ── Section list ──
+function renderSectionList() {
+  let done = 0;
+  let html = '';
+
+  sections.forEach(sec => {
+    const total = sec.items.length;
+    const rated = sec.items.filter((_,i) => ratings[sec.key+'_'+i]).length;
+    const isDone = rated === total;
+    if (isDone) done++;
+
+    const counts = {G:0, A:0, R:0};
+    let dotsHtml = '';
+    sec.items.forEach((_,i) => {
+      const r = ratings[sec.key+'_'+i];
+      if (r && r!=='NA' && counts[r] !== undefined) counts[r]++;
+      const cls = r==='G'?'done':r==='A'?'amber':r==='R'?'red':'';
+      dotsHtml += `<div class="status-dot ${cls}"></div>`;
+    });
+
+    html += `
+      <button class="section-card" onclick="openSection('${sec.key}')">
+        <div class="section-card-icon" style="background:${sec.color}22;" aria-hidden="true">${sec.icon}</div>
+        <div class="section-card-info">
+          <div class="section-card-title">${sec.title}</div>
+          <div class="section-card-count">${rated}/${total} rated${isDone?' ✓':''}</div>
+        </div>
+        <div class="section-card-status" aria-label="${counts.G} OK, ${counts.A} attention, ${counts.R} urgent">${dotsHtml}</div>
+        <div class="section-card-arrow" aria-hidden="true">›</div>
+      </button>`;
+  });
+
+  document.getElementById('section-list').innerHTML = html;
+
+  // Progress
+  const pct = Math.round(done/sections.length*100);
+  document.getElementById('progress-fill').style.width = pct+'%';
+  const track = document.querySelector('.progress-track');
+  if (track) {
+    track.setAttribute('role','progressbar');
+    track.setAttribute('aria-valuemin','0');
+    track.setAttribute('aria-valuemax', String(sections.length));
+    track.setAttribute('aria-valuenow', String(done));
+    track.setAttribute('aria-label','Sections completed');
+  }
+  document.getElementById('progress-text').textContent = `${done} of ${sections.length} sections`;
+}
+
+// ── Open section ──
+function openSection(key) {
+  currentSection = key;
+  const sec = sections.find(s => s.key===key);
+  if (!sec) return;
+  document.getElementById('checklist-topbar-title').textContent = sec.title;
+
+  let html = `
+    <div class="checklist-header">
+      <div class="checklist-header-icon" aria-hidden="true">${sec.icon}</div>
+      <div>
+        <div class="checklist-header-title">${sec.title}</div>
+        <div class="checklist-header-sub">${sec.items.length} items to assess</div>
+      </div>
+    </div>`;
+
+  sec.items.forEach((label, i) => {
+    const k = key+'_'+i;
+    const cur = ratings[k] || null;
+    html += `
+      <div class="item-card" id="item-${k}" role="group" aria-label="${esc(label)}">
+        <div class="item-card-label">${label}</div>
+        <div class="rag-row">
+          <button class="rag-tap ${cur==='G'?'green-active':''}" aria-pressed="${cur==='G'}" onclick="rate('${k}','G',this)">
+            <span class="rag-icon" aria-hidden="true">✅</span>
+            <span class="rag-label">OK</span>
+          </button>
+          <button class="rag-tap ${cur==='A'?'amber-active':''}" aria-pressed="${cur==='A'}" onclick="rate('${k}','A',this)">
+            <span class="rag-icon" aria-hidden="true">⚠️</span>
+            <span class="rag-label">Attention</span>
+          </button>
+          <button class="rag-tap ${cur==='R'?'red-active':''}" aria-pressed="${cur==='R'}" onclick="rate('${k}','R',this)">
+            <span class="rag-icon" aria-hidden="true">🚨</span>
+            <span class="rag-label">Urgent</span>
+          </button>
+          <button class="rag-tap ${cur==='NA'?'na-active':''}" aria-pressed="${cur==='NA'}" aria-label="Not applicable" onclick="rate('${k}','NA',this)">
+            <span class="rag-icon" style="font-size:14px;" aria-hidden="true">N/A</span>
+          </button>
+        </div>
+      </div>`;
+  });
+
+  html += `
+    <div class="notes-card">
+      <label for="sec-notes-${key}">Section Notes (optional)</label>
+      <textarea id="sec-notes-${key}" placeholder="Any observations for this section..."></textarea>
+    </div>
+    <button class="btn-done-section" onclick="doneSection('${key}')">✓ Done — Back to Sections</button>
+    <div style="height:20px;"></div>`;
+
+  const body = document.getElementById('checklist-body');
+  body.innerHTML = html;
+  // Set notes via property, not markup — avoids HTML breakout/corruption
+  const ta = document.getElementById('sec-notes-'+key);
+  if (ta) ta.value = notes[key] || '';
+
+  go('screen-checklist');
+}
+
+// ── Rate item ──
+function rate(key, val, btn) {
+  ratings[key] = val;
+  const row = btn.parentElement;
+  row.querySelectorAll('.rag-tap').forEach(b => {
+    b.classList.remove('green-active','amber-active','red-active','na-active');
+    b.setAttribute('aria-pressed','false');
+  });
+  if (val==='G')  btn.classList.add('green-active');
+  if (val==='A')  btn.classList.add('amber-active');
+  if (val==='R')  btn.classList.add('red-active');
+  if (val==='NA') btn.classList.add('na-active');
+  btn.setAttribute('aria-pressed','true');
+  save();
+}
+
+// ── Done section ──
+function doneSection(key) {
+  const ta = document.getElementById('sec-notes-'+key);
+  if (ta) notes[key] = ta.value;
+  save();
+  renderSectionList();
+  go('screen-sections');
+}
+
+// ── Generate report ──
+function generateReport() {
+  const d = jobData;
+  const dt = d.date ? new Date(d.date+'T12:00:00') : null;
+  const dateStr = (dt && !isNaN(dt)) ? dt.toLocaleDateString('en-NZ',{day:'numeric',month:'long',year:'numeric'}) : '—';
+
+  let cG=0, cA=0, cR=0;
+  Object.values(ratings).forEach(r => { if(r==='G') cG++; else if(r==='A') cA++; else if(r==='R') cR++; });
+
+  // Don't claim "All Clear" on a partial inspection
+  const totalItems = sections.reduce((n,s) => n + s.items.length, 0);
+  const ratedCount = Object.keys(ratings).length;
+  if (ratedCount < totalItems && !confirm((totalItems - ratedCount) + ' items are still unrated. Generate the report anyway?')) return;
+
+  const statusText = cR>0 ? '🔴 Action Required' : cA>0 ? '⚠️ Attention Needed' :
+                     ratedCount < totalItems ? '⏳ Incomplete' : '✅ All Clear';
+  const statusBg   = cR>0 ? '#e74c3c' : cA>0 ? '#e67e22' :
+                     ratedCount < totalItems ? '#95a5a6' : '#27ae60';
+
+  // Action items
+  const actions = [];
+  sections.forEach(sec => {
+    sec.items.forEach((label,i) => {
+      const r = ratings[sec.key+'_'+i];
+      if (r==='A'||r==='R') actions.push({label, r});
+    });
+  });
+
+  let actionsHtml = '';
+  if (actions.length) {
+    const rows = actions.map(a => `
+      <div class="action-row">
+        <span class="action-priority ${a.r}">${a.r==='R'?'🔴 URGENT':'🟠 ATTENTION'}</span>
+        <span class="action-text">${a.label}</span>
+      </div>`).join('');
+    actionsHtml = `<div class="actions-box">
+      <div class="actions-box-header">📋 Items Requiring Action</div>
+      ${rows}
+    </div>`;
+  }
+
+  // Section results
+  let sectionsHtml = '';
+  sections.forEach(sec => {
+    let itemsHtml = '';
+    sec.items.forEach((label,i) => {
+      const r = ratings[sec.key+'_'+i] || '—';
+      const chip = r==='—' ? `<div class="rag-chip NA" style="background:#ddd;color:#999;">—</div>` :
+                   `<div class="rag-chip ${r}">${r==='NA'?'N/A':r}</div>`;
+      const tag = r==='A' ? `<span class="action-tag A">Quote needed</span>` :
+                  r==='R' ? `<span class="action-tag R">Urgent</span>` : '';
+      itemsHtml += `<div class="report-item">${chip}<div class="report-item-label">${label}</div>${tag}</div>`;
+    });
+    const secNotes = notes[sec.key] ? `<div class="report-notes-block"><span aria-hidden="true">📝</span> ${esc(notes[sec.key])}</div>` : '';
+    sectionsHtml += `
+      <div class="report-section-title"><span aria-hidden="true">${sec.icon}</span> ${sec.title}</div>
+      ${itemsHtml}
+      ${secNotes}`;
+  });
+
+  document.getElementById('report-body').innerHTML = `
+    <div class="report-hero">
+      <div class="report-status-badge" style="background:${statusBg};color:white;">${statusText}</div>
+      <div class="report-customer">${esc(d.customer)}</div>
+      <div class="report-address"><span aria-hidden="true">📍</span> ${esc(d.address)} · ${esc(d.type)}</div>
+      <div class="report-counts">
+        <div class="count-pill g"><div class="count-num g">${cG}</div><div class="count-lbl">Compliant</div></div>
+        <div class="count-pill a"><div class="count-num a">${cA}</div><div class="count-lbl">Attention</div></div>
+        <div class="count-pill r"><div class="count-num r">${cR}</div><div class="count-lbl">Urgent</div></div>
+      </div>
+    </div>
+
+    <div style="padding:16px 0 0;">
+      <div style="background:white;border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div><div style="font-size:10px;font-weight:700;color:#767676;text-transform:uppercase;letter-spacing:0.06em;">Technician</div><div style="font-size:14px;font-weight:700;margin-top:2px;overflow-wrap:anywhere;">${esc(d.tech)}</div></div>
+          <div><div style="font-size:10px;font-weight:700;color:#767676;text-transform:uppercase;letter-spacing:0.06em;">Date</div><div style="font-size:14px;font-weight:700;margin-top:2px;">${dateStr}</div></div>
+        </div>
+      </div>
+
+      ${actionsHtml}
+      ${sectionsHtml}
+
+      <div class="report-footer-card">
+        <div style="font-size:24px;">✅</div>
+        <div class="report-footer-card-text">
+          All Dr Electric NZ work carries a <strong>12-month workmanship guarantee</strong>.
+          Call <strong>0800 DR ELECTRIC</strong> or visit <strong>drelectric.nz</strong>
+        </div>
+      </div>
+
+      <div class="sign-row">
+        <div class="sign-box"><div class="sign-label">Technician</div><div class="sign-line"></div></div>
+        <div class="sign-box"><div class="sign-label">Customer</div><div class="sign-line"></div></div>
+      </div>
+
+      <button class="btn-print" onclick="printReport()"><span aria-hidden="true">🖨️</span> Print / Save PDF</button>
+      <button class="btn-new" onclick="newInspection()">+ New Inspection</button>
+      <div class="bottom-spacer"></div>
+    </div>`;
+
+  go('screen-report');
+}
+
+// ── Print / share report ──
+// window.print() is a silent no-op in iOS home-screen (standalone) mode and
+// unreliable in Android WebAPKs — fall back to the native share sheet.
+function buildPlainTextReport() {
+  const d = jobData;
+  let out = 'DR ELECTRIC NZ — SAFETY INSPECTION REPORT\n';
+  out += (d.customer || '') + '\n' + (d.address || '') + ' · ' + (d.type || '') + '\n';
+  out += 'Technician: ' + (d.tech || '') + '  Date: ' + (d.date || '') + '\n\n';
+  sections.forEach(sec => {
+    out += '== ' + sec.title + ' ==\n';
+    sec.items.forEach((label, i) => {
+      const r = ratings[sec.key+'_'+i] || '—';
+      const word = r==='G'?'OK':r==='A'?'ATTENTION':r==='R'?'URGENT':r==='NA'?'N/A':'Not rated';
+      out += '[' + word + '] ' + label + '\n';
+    });
+    if (notes[sec.key]) out += 'Notes: ' + notes[sec.key] + '\n';
+    out += '\n';
+  });
+  out += 'All Dr Electric NZ work carries a 12-month workmanship guarantee.\n0800 DR ELECTRIC · drelectric.nz\n';
+  return out;
+}
+
+function printReport() {
+  const standalone = window.navigator.standalone === true ||
+    (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (standalone && navigator.share) {
+    navigator.share({ title: 'Dr Electric Inspection Report', text: buildPlainTextReport() }).catch(function(){});
+    return;
+  }
+  if (typeof window.print === 'function') {
+    window.print();
+    return;
+  }
+  if (navigator.share) {
+    navigator.share({ title: 'Dr Electric Inspection Report', text: buildPlainTextReport() }).catch(function(){});
+  }
+}
+
+// ── New inspection ──
+function newInspection() {
+  if (!confirm('Start a new inspection? Current results will be cleared.')) return;
+  Object.keys(ratings).forEach(k => delete ratings[k]);
+  Object.keys(notes).forEach(k => delete notes[k]);
+  jobData = {};
+  try { localStorage.removeItem(STORE_KEY); } catch(e) {}
+  document.getElementById('f-customer').value = '';
+  document.getElementById('f-address').value = '';
+  document.getElementById('f-tech').value = '';
+  document.getElementById('f-date').value = todayLocal();
+  go('screen-home');
+}
+</script>
+</body>
+</html>
